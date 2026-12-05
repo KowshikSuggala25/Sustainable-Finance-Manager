@@ -282,12 +282,9 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-heading">
-            Financial Dashboard
+          <h1 className="text-1xl sm:text-2xl font-bold text-foreground font-heading">
+            Welcome back, {user?.user_metadata?.full_name || "User"}!
           </h1>
-          <p className="text-muted-foreground">
-            Track your financial health and make informed decisions
-          </p>
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -537,11 +534,8 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
         <Card className="glass-card p-4 sm:p-6">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-foreground">
-              Income vs Expenses
+              Income vs Expenses of {getDateLabel()}
             </h3>
-            <p className="text-sm text-muted-foreground capitalize">
-              {getDateLabel()} trend analysis
-            </p>
           </div>
           <ExpenseChart
             transactions={filteredTransactions}
@@ -552,11 +546,8 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
         <Card className="glass-card p-4 sm:p-6">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-foreground">
-              Spending by Category
+              Spending by Category in {getDateLabel()}
             </h3>
-            <p className="text-sm text-muted-foreground capitalize">
-              {getDateLabel()} spending breakdown
-            </p>
           </div>
           <CategoryChart categoryData={categoryData} />
         </Card>

@@ -74,10 +74,18 @@ export const SinglePageApp = () => {
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 items-center justify-between px-4 sm:h-16">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-base sm:text-xl">
+            <button
+              type="button"
+              aria-label="Go to dashboard"
+              className="cursor-pointer rounded-sm text-left font-bold text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-xl"
+              onClick={() => {
+                setActiveTab("dashboard");
+                setMobileMenuOpen(false);
+              }}
+            >
               <span className="sm:hidden">₹ Finance</span>
               <span className="hidden sm:inline">₹ Finance Manager</span>
-            </span>
+            </button>
           </div>
           <div className="flex items-center gap-2">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
