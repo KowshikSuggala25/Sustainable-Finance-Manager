@@ -1,13 +1,24 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { useToast } from '@/hooks/use-toast';
 
 export const useOTP = () => {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const getErrorMessage = (error: unknown, fallback: string) =>
-    error instanceof Error ? error.message : fallback;
+  const getErrorMessage = async (error: unknown, fallback: string) => {
+    if (error instanceof FunctionsHttpError && error.context instanceof Response) {
+      const body = await error.context
+        .clone()
+        .json()
+        .catch(() => undefined) as { error?: unknown; message?: unknown } | undefined;
+      if (typeof body?.error === "string") return body.error;
+      if (typeof body?.message === "string") return body.message;
+    }
+
+    return error instanceof Error ? error.message : fallback;
+  };
 
   const sendOTP = async (mobile: string) => {
     if (!/^\+[1-9]\d{7,14}$/.test(mobile)) {
@@ -35,10 +46,14 @@ export const useOTP = () => {
       });
       return { success: true, maskedPhone: data.maskedPhone as string | undefined };
     } catch (error: unknown) {
-      console.error("Error sending OTP:", error);
+      const message = await getErrorMessage(
+        error,
+        "Failed to send OTP. Please try again.",
+      );
+      console.error("Error sending OTP:", message);
       toast({
         title: "Error",
-        description: getErrorMessage(error, "Failed to send OTP. Please try again."),
+        description: message,
         variant: "destructive",
       });
       return { success: false };
@@ -83,10 +98,14 @@ export const useOTP = () => {
       });
       return { success: false };
     } catch (error: unknown) {
-      console.error("Error verifying OTP:", error);
+      const message = await getErrorMessage(
+        error,
+        "Failed to verify OTP. Please try again.",
+      );
+      console.error("Error verifying OTP:", message);
       toast({
         title: "Error",
-        description: getErrorMessage(error, "Failed to verify OTP. Please try again."),
+        description: message,
         variant: "destructive",
       });
       return { success: false };

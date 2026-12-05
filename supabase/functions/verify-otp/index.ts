@@ -1,5 +1,6 @@
 // @ts-expect-error Deno resolves npm: imports in Supabase Edge Functions.
 import DescopeClient from "npm:@descope/node-sdk@2.22.0";
+// @ts-expect-error Deno resolves remote https: imports in Supabase Edge Functions.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 declare const Deno: { env: { get: (name: string) => string | undefined }; serve: (handler: (request: Request) => Response | Promise<Response>) => void };
 
@@ -25,6 +26,7 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
 
+  let stage = "validate the verification request";
   try {
     const { mobile, code, purpose } = await request.json();
     if (
@@ -39,6 +41,7 @@ Deno.serve(async (request: Request) => {
 
     let userId: string | undefined;
     if (purpose === "update") {
+      stage = "authenticate the profile update";
       const authorization = request.headers.get("Authorization");
       const supabaseUrl = Deno.env.get("SUPABASE_URL");
       const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
@@ -58,10 +61,13 @@ Deno.serve(async (request: Request) => {
     const projectId = Deno.env.get("DESCOPE_PROJECT_ID") ?? Deno.env.get("VITE_DESCOPE_PROJECT_ID");
     if (!projectId) return jsonResponse({ error: "Descope project ID is not configured for this function." }, 500);
 
+    stage = "initialize Descope verification";
     const descope = DescopeClient({ projectId });
+    stage = "verify the Descope SMS code";
     const verification = await descope.otp.verify.sms(mobile, code);
     if (!verification.ok) return jsonResponse({ error: "The verification code is invalid or expired." }, 400);
 
+    stage = "access phone verification storage";
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !serviceRoleKey) {
@@ -72,6 +78,7 @@ Deno.serve(async (request: Request) => {
     });
 
     if (purpose === "signup") {
+      stage = "save the signup verification proof";
       const proof = makeProof();
       const { error } = await supabaseAdmin
         .from("pending_phone_verifications")
@@ -80,6 +87,7 @@ Deno.serve(async (request: Request) => {
       return jsonResponse({ verified: true, proof });
     }
 
+    stage = "update the verified phone number";
     const { data, error } = await supabaseAdmin
       .from("profiles")
       .update({ mobile_number: mobile, mobile_verified: true, updated_at: new Date().toISOString() })
@@ -90,7 +98,18 @@ Deno.serve(async (request: Request) => {
 
     return jsonResponse({ verified: true });
   } catch (error) {
-    console.error("Unable to verify Descope OTP.", error);
-    return jsonResponse({ error: "Unable to verify the code. Please try again." }, 500);
+    console.error(`OTP verification failed while attempting to ${stage}.`);
+
+    if (stage === "verify the Descope SMS code") {
+      return jsonResponse({ error: "Descope could not verify this code. Confirm SMS OTP is enabled and request a fresh code." }, 400);
+    }
+    if (stage === "save the signup verification proof" || stage === "access phone verification storage") {
+      return jsonResponse({ error: "The OTP was accepted, but Supabase could not save verification. Apply the phone-verification migration and confirm the Edge Function service-role configuration." }, 500);
+    }
+    if (stage === "update the verified phone number") {
+      return jsonResponse({ error: "The OTP was accepted, but Supabase could not update this profile. Confirm the profile exists and the Edge Function service-role configuration is available." }, 500);
+    }
+
+    return jsonResponse({ error: `Unable to ${stage}. Check the Edge Function configuration and try again.` }, 500);
   }
 });
