@@ -220,11 +220,11 @@ export const Profile = () => {
   ];
 
   return (
-    <div className="min-h-screen p-6 space-y-6">
+    <div className="min-h-screen p-4 sm:p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground font-heading">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-heading">
             Profile Settings
           </h1>
         </div>
@@ -265,7 +265,7 @@ export const Profile = () => {
       </div>
 
       {/* Profile Card */}
-      <Card className="glass-card p-8 max-w-2xl mx-auto">
+      <Card className="glass-card p-5 sm:p-8 max-w-2xl mx-auto">
         <div className="space-y-8">
           {/* Profile Picture Section */}
           <div className="flex flex-col items-center gap-4">
@@ -283,7 +283,8 @@ export const Profile = () => {
               </Avatar>
               <Button
                 size="sm"
-                className="absolute -bottom-2 -right-2 rounded-full w-8 h-8 p-0 gradient-primary glow-primary"
+                aria-label="Upload profile photo"
+                className="absolute -bottom-2 -right-2 rounded-full w-8 h-8 p-0 max-sm:h-11 max-sm:w-11 gradient-primary glow-primary"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
               >
@@ -386,7 +387,7 @@ export const Profile = () => {
       </Card>
 
       {/* Quick Actions Menu */}
-      <Card className="glass-card p-6 max-w-2xl mx-auto">
+      <Card className="glass-card p-4 sm:p-6 max-w-2xl mx-auto">
         <h3 className="text-lg font-semibold text-foreground mb-4">
           Quick Actions
         </h3>
@@ -395,13 +396,13 @@ export const Profile = () => {
             <button
               key={item.label}
               onClick={item.onClick}
-              className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-muted/50 transition-colors group"
+              className="w-full flex items-center justify-between gap-3 p-3 sm:p-4 rounded-lg hover:bg-muted/50 transition-colors group"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                 <div className="p-2 rounded-lg bg-primary/10">
                   <item.icon className="w-5 h-5 text-primary" />
                 </div>
-                <div className="text-left">
+                <div className="min-w-0 text-left">
                   <p className="font-medium text-foreground">{item.label}</p>
                   <p className="text-sm text-muted-foreground">
                     {item.description}

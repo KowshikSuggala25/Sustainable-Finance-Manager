@@ -242,17 +242,17 @@ export const Transactions = () => {
   };
 
   return (
-    <div className="min-h-screen p-6 space-y-6">
+    <div className="min-h-screen p-4 sm:p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground font-heading">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-heading">
             All Transactions
           </h1>
           <p className="text-muted-foreground"></p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Button
             variant="outline"
             className="gap-2 hover-scale transition-transform"
@@ -267,7 +267,7 @@ export const Transactions = () => {
       </div>
 
       {/* Search and Filters */}
-      <Card className="glass-card p-6">
+      <Card className="glass-card p-4 sm:p-6">
         <div className="flex flex-col lg:flex-row gap-4 lg:items-center lg:justify-between">
           <div className="flex flex-col md:flex-row gap-4 lg:flex-1">
             <div className="relative md:flex-1">
@@ -289,7 +289,7 @@ export const Transactions = () => {
       </Card>
 
       {/* Transactions List */}
-      <Card className="glass-card p-6">
+      <Card className="glass-card p-4 sm:p-6">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-foreground">
@@ -324,18 +324,18 @@ export const Transactions = () => {
                 return (
                   <div
                     key={transaction.id}
-                    className="flex items-center justify-between p-4 rounded-lg bg-muted/10 hover:bg-muted/20 transition-colors border border-white/5"
+                    className="flex flex-col items-start gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4 rounded-lg bg-muted/10 hover:bg-muted/20 transition-colors border border-white/5"
                   >
-                    <div className="flex items-center gap-4">
+                    <div className="flex min-w-0 w-full items-center gap-3 sm:gap-4">
                       <div className="p-3 rounded-full bg-muted/20">
                         <IconComponent className="w-5 h-5 text-muted-foreground" />
                       </div>
 
-                      <div>
-                        <h4 className="font-medium text-foreground">
+                      <div className="min-w-0 flex-1">
+                        <h4 className="break-words font-medium text-foreground">
                           {transaction.title}
                         </h4>
-                        <div className="flex items-center gap-3 mt-1">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1">
                           <Badge
                             variant="secondary"
                             className={getCategoryColor(transaction.category)}
@@ -349,7 +349,7 @@ export const Transactions = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
                       <span
                         className={`font-semibold text-lg ${getAmountColor(
                           transaction.type,

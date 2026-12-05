@@ -22,18 +22,12 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useTransactions } from "@/hooks/useTransactions";
-import { MoneyAnimation } from "@/components/MoneyAnimation";
-import { AnimatePresence } from "framer-motion";
 
 export const AddTransaction = () => {
   const { toast } = useToast();
   const { addTransaction } = useTransactions();
   const [transactionType, setTransactionType] = useState<"income" | "expense">(
     "expense",
-  );
-  const [showAnimation, setShowAnimation] = useState(false);
-  const [animationType, setAnimationType] = useState<"income" | "expense">(
-    "income",
   );
   const [formData, setFormData] = useState({
     amount: "",
@@ -93,10 +87,6 @@ export const AddTransaction = () => {
 
       await addTransaction(transaction);
 
-      // Trigger animation
-      setAnimationType(transactionType);
-      setShowAnimation(true);
-
       toast({
         title: "Transaction Added",
         description: `${
@@ -129,28 +119,17 @@ export const AddTransaction = () => {
   };
 
   return (
-    <>
-      {/* Money Animation Overlay */}
-      <AnimatePresence>
-        {showAnimation && (
-          <MoneyAnimation
-            type={animationType}
-            onComplete={() => setShowAnimation(false)}
-          />
-        )}
-      </AnimatePresence>
-
-      <div className="min-h-screen p-6 space-y-6">
+    <div className="min-h-screen p-4 sm:p-6 space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold text-foreground font-heading">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-heading">
             Add New Transaction
           </h1>
         </div>
 
         <div className="max-w-2xl mx-auto space-y-6">
           {/* Transaction Type Selector */}
-          <Card className="glass-card p-6">
+          <Card className="glass-card p-4 sm:p-6">
             <div className="grid grid-cols-2 gap-4">
               <Button
                 variant={transactionType === "income" ? "default" : "outline"}
@@ -185,7 +164,7 @@ export const AddTransaction = () => {
           </Card>
 
           {/* Transaction Form */}
-          <Card className="glass-card p-6">
+          <Card className="glass-card p-4 sm:p-6">
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Amount */}
               <div className="space-y-2">
@@ -303,7 +282,7 @@ export const AddTransaction = () => {
           </Card>
 
           {/* Quick Tips */}
-          <Card className="glass-card p-6">
+          <Card className="glass-card p-4 sm:p-6">
             <h3 className="text-lg font-semibold text-foreground mb-4">
               Quick Tips
             </h3>
@@ -331,7 +310,6 @@ export const AddTransaction = () => {
             </div>
           </Card>
         </div>
-      </div>
-    </>
+    </div>
   );
 };

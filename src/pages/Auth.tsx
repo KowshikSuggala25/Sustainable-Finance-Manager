@@ -212,7 +212,8 @@ export const Auth = () => {
               <TrendingUp className="w-7 h-7 text-white" />
             </div>
             <span className="text-3xl font-bold text-foreground font-heading">
-              FinanceTracker
+              <span className="sm:hidden">₹ Finance</span>
+              <span className="hidden sm:inline">FinanceTracker</span>
             </span>
           </div>
           <p className="text-muted-foreground">
@@ -264,6 +265,7 @@ export const Auth = () => {
                         type="button"
                         variant="ghost"
                         size="sm"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                         className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                         onClick={() => setShowPassword(!showPassword)}
                       >
@@ -391,6 +393,7 @@ export const Auth = () => {
                         type="button"
                         variant="ghost"
                         size="sm"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                         className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                         onClick={() => setShowPassword(!showPassword)}
                       >

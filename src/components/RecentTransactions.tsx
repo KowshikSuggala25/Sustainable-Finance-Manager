@@ -91,18 +91,18 @@ export const RecentTransactions = ({ onNavigate }: RecentTransactionsProps) => {
           return (
             <div
               key={transaction.id}
-              className="flex items-center justify-between p-4 rounded-lg bg-muted/10 hover:bg-muted/20 transition-colors border border-white/5"
+              className="flex flex-col items-start gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4 rounded-lg bg-muted/10 hover:bg-muted/20 transition-colors border border-white/5"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex min-w-0 w-full items-center gap-3 sm:gap-4">
                 <div className="p-3 rounded-full bg-muted/20">
                   <IconComponent className="w-5 h-5 text-muted-foreground" />
                 </div>
 
-                <div>
-                  <h4 className="font-medium text-foreground">
+                <div className="min-w-0 flex-1">
+                  <h4 className="break-words font-medium text-foreground">
                     {transaction.title}
                   </h4>
-                  <div className="flex items-center gap-3 mt-1">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1">
                     <Badge
                       variant="secondary"
                       className={getCategoryColor(transaction.category)}
@@ -116,7 +116,7 @@ export const RecentTransactions = ({ onNavigate }: RecentTransactionsProps) => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
                 <span
                   className={`font-semibold ${getAmountColor(
                     transaction.amount,

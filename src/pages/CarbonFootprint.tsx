@@ -243,7 +243,7 @@ export const CarbonFootprint = () => {
   };
 
   return (
-    <div className="min-h-screen p-6 space-y-6">
+    <div className="min-h-screen p-4 sm:p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -296,13 +296,13 @@ export const CarbonFootprint = () => {
       </div>
 
       {/* Total Footprint */}
-      <Card className="glass-card p-8 text-center">
+      <Card className="glass-card p-5 sm:p-8 text-center">
         <div className="flex flex-col items-center gap-4">
           <div className="p-4 rounded-full bg-success/20">
             <Sprout className="w-12 h-12 text-success" />
           </div>
           <div>
-            <h2 className="text-4xl font-bold text-foreground">
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground">
               {totalFootprint > 0
                 ? `${(totalFootprint * 1000).toFixed(2)} kg`
                 : "0.00 kg"}{" "}
@@ -333,7 +333,7 @@ export const CarbonFootprint = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {footprintData.length > 0 ? (
           footprintData.map((item, index) => (
-            <Card key={index} className="glass-card p-6">
+              <Card key={index} className="glass-card p-4 sm:p-6">
               <div className="flex items-center gap-4">
                 <div className={`p-3 rounded-full ${item.bgColor}`}>
                   <item.icon className={`w-6 h-6 ${item.color}`} />
@@ -366,7 +366,7 @@ export const CarbonFootprint = () => {
       </div>
 
       {/* Default Tips */}
-      <Card className="glass-card p-6">
+      <Card className="glass-card p-4 sm:p-6">
         <h3 className="text-lg font-semibold text-foreground mb-4">
           General Eco-Friendly Tips
         </h3>

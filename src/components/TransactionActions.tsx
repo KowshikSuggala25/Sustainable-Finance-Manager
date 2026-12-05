@@ -186,7 +186,12 @@ export const TransactionActions = ({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="Transaction actions"
+            className="max-sm:h-11 max-sm:w-11 max-sm:px-0"
+          >
             <MoreHorizontal className="w-4 h-4" />
           </Button>
         </DropdownMenuTrigger>

@@ -297,7 +297,7 @@ export const Accounts = () => {
   }
 
   return (
-    <div className="min-h-screen p-6 space-y-6">
+    <div className="min-h-screen p-4 sm:p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -305,7 +305,7 @@ export const Accounts = () => {
           <p className="text-muted-foreground"></p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Button
             variant="outline"
             className="gap-2"
@@ -329,7 +329,7 @@ export const Accounts = () => {
       {/* Accounts Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {accounts.length === 0 ? (
-          <Card className="glass-card p-8 col-span-full text-center">
+          <Card className="glass-card p-5 sm:p-8 col-span-full text-center">
             <Wallet className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
             <p className="text-lg font-medium text-muted-foreground">
               No accounts yet
@@ -349,7 +349,7 @@ export const Accounts = () => {
           accounts.map((account) => (
             <Card
               key={account.id}
-              className="glass-card p-6 hover:shadow-lg transition-shadow"
+              className="glass-card p-4 sm:p-6 hover:shadow-lg transition-shadow"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="p-3 rounded-full bg-primary/10">
@@ -358,6 +358,7 @@ export const Accounts = () => {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label={`Delete ${account.account_name}`}
                   onClick={() => deleteAccount(account.id)}
                   className="text-muted-foreground hover:text-destructive"
                 >
@@ -385,20 +386,20 @@ export const Accounts = () => {
 
       {/* Recent Transfers */}
       {transfers.length > 0 && (
-        <Card className="glass-card p-6">
+        <Card className="glass-card p-4 sm:p-6">
           <h3 className="text-lg font-semibold mb-4">Recent Transfers</h3>
           <div className="space-y-3">
             {transfers.slice(0, 10).map((transfer) => (
               <div
                 key={transfer.id}
-                className="flex items-center justify-between p-4 rounded-lg bg-muted/10 border border-white/5"
+                className="flex flex-col items-start gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4 rounded-lg bg-muted/10 border border-white/5"
               >
-                <div className="flex items-center gap-4">
+                <div className="flex min-w-0 w-full items-center gap-3 sm:gap-4">
                   <div className="p-2 rounded-full bg-primary/10">
                     <ArrowRightLeft className="w-4 h-4 text-primary" />
                   </div>
-                  <div>
-                    <p className="font-medium">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-medium">
                       {getAccountName(transfer.from_account_id)} →{" "}
                       {getAccountName(transfer.to_account_id)}
                     </p>
@@ -420,7 +421,7 @@ export const Accounts = () => {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end sm:gap-4">
                   <span className="font-semibold">
                     {formatCurrency(transfer.amount)}
                   </span>

@@ -113,6 +113,7 @@ export const FinancialChatbot = () => {
     <>
       {/* Floating Button */}
       <Button
+        aria-label={isOpen ? "Close financial chat" : "Open financial chat"}
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
           "fixed bottom-4 right-4 z-50 h-14 w-14 rounded-full shadow-lg",
@@ -127,7 +128,7 @@ export const FinancialChatbot = () => {
       {/* Chat Window */}
       <div
         className={cn(
-          "fixed bottom-4 right-4 z-50 w-[350px] sm:w-[400px] h-[500px] max-h-[80vh]",
+          "fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] sm:w-[400px] h-[min(500px,80dvh)]",
           "bg-background border rounded-2xl shadow-2xl",
           "flex flex-col overflow-hidden",
           "transition-all duration-300 origin-bottom-right",
@@ -148,8 +149,9 @@ export const FinancialChatbot = () => {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Close financial chat"
             onClick={() => setIsOpen(false)}
-            className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/20"
+            className="h-8 w-8 max-sm:h-11 max-sm:w-11 text-primary-foreground hover:bg-primary-foreground/20"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -208,6 +210,7 @@ export const FinancialChatbot = () => {
               onClick={sendMessage}
               disabled={!input.trim() || isLoading}
               size="icon"
+              aria-label="Send message"
               className="shrink-0"
             >
               <Send className="h-4 w-4" />

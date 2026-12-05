@@ -159,7 +159,7 @@ export const Settings = () => {
   };
 
   return (
-    <div className="min-h-screen p-6 space-y-6">
+    <div className="min-h-screen p-4 sm:p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -191,7 +191,7 @@ export const Settings = () => {
 
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Account Settings */}
-        <Card className="glass-card p-6">
+        <Card className="glass-card p-4 sm:p-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 rounded-lg bg-primary/20">
               <SettingsIcon className="w-5 h-5 text-primary" />
@@ -277,7 +277,7 @@ export const Settings = () => {
         </Card>
 
         {/* Theme Preferences */}
-        <Card className="glass-card p-6">
+        <Card className="glass-card p-4 sm:p-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 rounded-lg bg-info/20">
               <Palette className="w-5 h-5 text-info" />
@@ -335,7 +335,7 @@ export const Settings = () => {
         </Card>
 
         {/* Contact Support */}
-        <Card className="glass-card p-6">
+        <Card className="glass-card p-4 sm:p-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 rounded-lg bg-success/20">
               <MessageSquare className="w-5 h-5 text-success" />

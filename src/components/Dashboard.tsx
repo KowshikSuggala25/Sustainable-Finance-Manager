@@ -1,5 +1,7 @@
 import { Card } from "../components/ui/card";
 import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
 import {
   Select,
   SelectContent,
@@ -49,6 +51,7 @@ import { CategoryChart } from "./charts/CategoryChart";
 import { RecentTransactions } from "./RecentTransactions";
 import { useTransactions } from "../hooks/useTransactions";
 import { useAuth } from "../hooks/useAuth";
+import { useIsMobile } from "../hooks/use-mobile";
 import { supabase } from "../integrations/supabase/client";
 
 interface DashboardProps {
@@ -62,8 +65,16 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
     "monthly",
   );
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [mobileFilterMode, setMobileFilterMode] = useState<
+    "monthly" | "yearly" | "custom"
+  >("monthly");
+  const [specificDateRange, setSpecificDateRange] = useState({
+    start: "",
+    end: "",
+  });
 
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const { loading, transactions } = useTransactions();
 
   // Navigate date based on time range
@@ -84,6 +95,10 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
   };
 
   const getDateLabel = () => {
+    if (isMobile && mobileFilterMode === "custom") {
+      return `${specificDateRange.start || "Start date"} - ${specificDateRange.end || "End date"}`;
+    }
+
     if (timeRange === "weekly") {
       const start = startOfWeek(selectedDate);
       const end = endOfWeek(selectedDate);
@@ -100,6 +115,16 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
       const tDate = new Date(t.date);
+
+      if (isMobile && mobileFilterMode === "custom") {
+        const start = specificDateRange.start
+          ? new Date(`${specificDateRange.start}T00:00:00`)
+          : null;
+        const end = specificDateRange.end
+          ? new Date(`${specificDateRange.end}T23:59:59.999`)
+          : null;
+        return (!start || tDate >= start) && (!end || tDate <= end);
+      }
 
       if (timeRange === "yearly") {
         return tDate.getFullYear() === selectedDate.getFullYear();
@@ -118,7 +143,14 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
       }
       return true;
     });
-  }, [transactions, timeRange, selectedDate]);
+  }, [
+    transactions,
+    timeRange,
+    selectedDate,
+    isMobile,
+    mobileFilterMode,
+    specificDateRange,
+  ]);
 
   // Calculate totals based on filtered transactions
   const totalIncome = useMemo(
@@ -246,11 +278,11 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
   };
 
   return (
-    <div className="min-h-screen p-6 space-y-6">
+    <div className="min-h-screen p-4 sm:p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground font-heading">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-heading">
             Financial Dashboard
           </h1>
           <p className="text-muted-foreground">
@@ -258,7 +290,7 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="hidden items-center gap-3 md:flex">
           <Select
             value={timeRange}
             onValueChange={(v: "weekly" | "monthly" | "yearly") =>
@@ -279,12 +311,13 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
           </Select>
 
           {/* Date Navigator */}
-          <div className="flex items-center bg-background/50 backdrop-blur border border-input rounded-md h-9">
+          <div className="flex max-w-full items-center bg-background/50 backdrop-blur border border-input rounded-md h-9">
             <Button
               variant="ghost"
               size="icon"
               className="h-9 w-9 rounded-l-md rounded-r-none hover:bg-muted"
               onClick={() => navigateDate(-1)}
+              aria-label="Previous period"
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -293,10 +326,10 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
               <PopoverTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="h-9 px-4 font-normal rounded-none hover:bg-muted min-w-[140px]"
+                  className="h-9 min-w-0 px-2 sm:px-4 font-normal rounded-none hover:bg-muted sm:min-w-[140px]"
                 >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {getDateLabel()}
+                  <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+                  <span className="truncate">{getDateLabel()}</span>
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="center">
@@ -314,6 +347,7 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
               size="icon"
               className="h-9 w-9 rounded-r-md rounded-l-none hover:bg-muted"
               onClick={() => navigateDate(1)}
+              aria-label="Next period"
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -341,6 +375,134 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
             Add Transaction
           </Button>
         </div>
+
+        <div className="flex items-center justify-end gap-2 md:hidden">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="gap-2" aria-label="Filter dashboard">
+                <Filter className="h-4 w-4" />
+                Filter
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              className="w-[calc(100vw-2rem)] p-4"
+              align="end"
+            >
+              <div className="space-y-4">
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    variant={mobileFilterMode === "monthly" ? "default" : "outline"}
+                    className="h-11 px-2"
+                    aria-pressed={mobileFilterMode === "monthly"}
+                    onClick={() => {
+                      setMobileFilterMode("monthly");
+                      setTimeRange("monthly");
+                    }}
+                  >
+                    Monthly
+                  </Button>
+                  <Button
+                    variant={mobileFilterMode === "yearly" ? "default" : "outline"}
+                    className="h-11 px-2"
+                    aria-pressed={mobileFilterMode === "yearly"}
+                    onClick={() => {
+                      setMobileFilterMode("yearly");
+                      setTimeRange("yearly");
+                    }}
+                  >
+                    Yearly
+                  </Button>
+                  <Button
+                    variant={mobileFilterMode === "custom" ? "default" : "outline"}
+                    className="h-11 px-2 text-xs"
+                    aria-pressed={mobileFilterMode === "custom"}
+                    onClick={() => setMobileFilterMode("custom")}
+                  >
+                    Date range
+                  </Button>
+                </div>
+
+                {mobileFilterMode === "monthly" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="dashboard-month">Month</Label>
+                    <Input
+                      id="dashboard-month"
+                      type="month"
+                      value={format(selectedDate, "yyyy-MM")}
+                      onChange={(event) => {
+                        if (!event.target.value) return;
+                        const [year, month] = event.target.value
+                          .split("-")
+                          .map(Number);
+                        setSelectedDate(new Date(year, month - 1, 1));
+                      }}
+                    />
+                  </div>
+                )}
+
+                {mobileFilterMode === "yearly" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="dashboard-year">Year</Label>
+                    <Input
+                      id="dashboard-year"
+                      type="number"
+                      min="1900"
+                      max="2100"
+                      value={format(selectedDate, "yyyy")}
+                      onChange={(event) => {
+                        const year = Number(event.target.value);
+                        if (year >= 1900 && year <= 2100) {
+                          setSelectedDate(new Date(year, getMonth(selectedDate), 1));
+                        }
+                      }}
+                    />
+                  </div>
+                )}
+
+                {mobileFilterMode === "custom" && (
+                  <div className="grid grid-cols-1 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="dashboard-range-start">From</Label>
+                      <Input
+                        id="dashboard-range-start"
+                        type="date"
+                        value={specificDateRange.start}
+                        onChange={(event) =>
+                          setSpecificDateRange((range) => ({
+                            ...range,
+                            start: event.target.value,
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="dashboard-range-end">To</Label>
+                      <Input
+                        id="dashboard-range-end"
+                        type="date"
+                        value={specificDateRange.end}
+                        onChange={(event) =>
+                          setSpecificDateRange((range) => ({
+                            ...range,
+                            end: event.target.value,
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          <Button
+            onClick={() => onNavigate?.("add")}
+            className="gradient-primary glow-primary gap-2"
+          >
+            <PlusCircle className="h-4 w-4" />
+            Add Transaction
+          </Button>
+        </div>
       </div>
 
       {/* Stats Cards */}
@@ -348,9 +510,7 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
         {statsCards.map((stat, index) => (
           <Card
             key={index}
-            className={`glass-card p-6 hover:scale-105 transition-transform duration-200 ${getVariantClasses(
-              stat.variant,
-            )}`}
+            className={`glass-card p-4 sm:p-6 sm:hover:scale-105 transition-transform duration-200 ${index === 2 ? "max-md:hidden" : ""} ${getVariantClasses(stat.variant)}`}
           >
             <div className="flex items-center justify-between">
               <div>
@@ -360,7 +520,9 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
                 <p className="text-2xl font-bold text-foreground">
                   {formatCurrency(stat.amount)}
                 </p>
-                <p className="text-xs text-foreground/60 mt-1">{stat.trend}</p>
+                <p className="mt-1 hidden text-xs text-foreground/60 md:block">
+                  {stat.trend}
+                </p>
               </div>
               <div className="p-3 rounded-full bg-white/10">
                 <stat.icon className="w-6 h-6 text-foreground" />
@@ -372,7 +534,7 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="glass-card p-6">
+        <Card className="glass-card p-4 sm:p-6">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-foreground">
               Income vs Expenses
@@ -387,7 +549,7 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
           />
         </Card>
 
-        <Card className="glass-card p-6">
+        <Card className="glass-card p-4 sm:p-6">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-foreground">
               Spending by Category
@@ -401,7 +563,7 @@ export const Dashboard = ({ onNavigate }: DashboardProps) => {
       </div>
 
       {/* Recent Transactions */}
-      <Card className="glass-card p-6">
+      <Card className="glass-card p-4 sm:p-6">
         <div className="mb-4"></div>
         <RecentTransactions onNavigate={onNavigate} />
       </Card>
