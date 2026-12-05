@@ -1,50 +1,42 @@
-import express from "express";
-import cors from "cors";
+// @ts-expect-error Deno resolves npm: imports in Supabase Edge Functions.
+import DescopeClient from "npm:@descope/node-sdk@2.22.0";
+declare const Deno: { env: { get: (name: string) => string | undefined }; serve: (handler: (request: Request) => Response | Promise<Response>) => void };
 
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
 
-const app = express();
-app.use(cors({
-  origin: '*',
-  allowedHeaders: [
-    'authorization',
-    'x-client-info',
-    'apikey',
-    'content-type',
-  ],
-}));
-app.use(express.json());
+const jsonResponse = (body: Record<string, unknown>, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 
-interface VerifyOTPRequest {
-  mobile: string;
-  otp: string;
-  userId: string;
-}
+Deno.serve(async (request: Request) => {
+  if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (request.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
 
-
-app.post("/", async (req, res) => {
   try {
-    const { mobile, otp, userId }: VerifyOTPRequest = req.body;
+    const { mobile } = await request.json();
+    if (typeof mobile !== "string" || !/^\+[1-9]\d{7,14}$/.test(mobile)) {
+      return jsonResponse({ error: "Enter a valid phone number in international format." }, 400);
+    }
 
-    // For demo purposes, we'll verify if OTP is 6 digits
-    // In production, check against stored OTP in database
-    const isValidOTP = otp.length === 6 && /^\d{6}$/.test(otp);
+    const projectId = Deno.env.get("DESCOPE_PROJECT_ID") ?? Deno.env.get("VITE_DESCOPE_PROJECT_ID");
+    if (!projectId) return jsonResponse({ error: "Descope project ID is not configured for this function." }, 500);
 
-    console.log(`Verifying OTP ${otp} for mobile ${mobile}, user ${userId}`);
+    const descope = DescopeClient({ projectId });
+    const response = await descope.otp.signUpOrIn.sms(mobile);
+    if (!response.ok) {
+      return jsonResponse({ error: response.error?.errorDescription ?? "Descope could not send the OTP." }, 400);
+    }
 
-    res.status(200).json({
-      verified: isValidOTP,
-      message: isValidOTP ? "OTP verified successfully" : "Invalid OTP"
-    });
-  } catch (error: any) {
-    console.error("Error in verify-otp function:", error);
-    res.status(500).json({ error: error.message });
+    return jsonResponse({ success: true, maskedPhone: response.data?.maskedPhone });
+  } catch (error) {
+    console.error("Unable to send Descope SMS OTP.", error);
+    return jsonResponse({ error: "Unable to send a verification code. Please try again." }, 500);
   }
 });
-
-// For local development, listen on a port
-if (require.main === module) {
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
-    console.log(`verify-otp function listening on port ${PORT}`);
-  });
-}

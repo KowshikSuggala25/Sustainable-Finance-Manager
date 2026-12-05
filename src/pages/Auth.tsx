@@ -34,6 +34,7 @@ export const Auth = () => {
   });
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
+  const [phoneVerificationProof, setPhoneVerificationProof] = useState("");
   const { toast } = useToast();
   const { sendOTP, verifyOTP, isLoading: otpLoading } = useOTP();
 
@@ -43,10 +44,17 @@ export const Auth = () => {
   }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+      ...(name === "mobile" ? { otp: "" } : {}),
+    }));
+    if (name === "mobile") {
+      setOtpSent(false);
+      setOtpVerified(false);
+      setPhoneVerificationProof("");
+    }
   };
 
   const handleSendOTP = async () => {
@@ -62,6 +70,8 @@ export const Auth = () => {
     const result = await sendOTP(formData.mobile);
     if (result.success) {
       setOtpSent(true);
+      setOtpVerified(false);
+      setPhoneVerificationProof("");
     }
   };
 
@@ -75,20 +85,12 @@ export const Auth = () => {
       return;
     }
 
-    // For now, we'll just verify the OTP format (6 digits)
-    if (formData.otp.length === 6) {
-      setOtpVerified(true);
-      toast({
-        title: "Success",
-        description: "Mobile number verified successfully!",
-      });
-    } else {
-      toast({
-        title: "Error",
-        description: "Please enter a valid 6-digit OTP",
-        variant: "destructive",
-      });
-    }
+    const result = await verifyOTP(formData.mobile, formData.otp, "signup");
+    if (!result.success || !result.proof) return;
+
+    setOtpVerified(true);
+    setPhoneVerificationProof(result.proof);
+    setFormData((previous) => ({ ...previous, otp: "" }));
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -112,16 +114,7 @@ export const Auth = () => {
       return;
     }
 
-    if (!otpVerified) {
-      toast({
-        title: "Error",
-        description: "Please verify your mobile number first",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!otpVerified) {
+    if (!otpVerified || !phoneVerificationProof) {
       toast({
         title: "Error",
         description: "Please verify your mobile number first",
@@ -139,7 +132,9 @@ export const Auth = () => {
       options: {
         emailRedirectTo: redirectUrl,
         data: {
+          full_name: formData.fullName,
           mobile_number: formData.mobile,
+          phone_verification_proof: phoneVerificationProof,
         },
       },
     });
@@ -151,21 +146,6 @@ export const Auth = () => {
         variant: "destructive",
       });
     } else if (data.user) {
-      // Create profile with mobile number
-      const { error: profileError } = await supabase.from("profiles").insert([
-        {
-          id: data.user.id,
-          full_name: formData.fullName,
-          email: formData.email,
-          mobile_number: formData.mobile,
-          mobile_verified: true,
-        },
-      ]);
-
-      if (profileError) {
-        console.error("Error creating profile:", profileError);
-      }
-
       toast({
         title: "Success!",
         description:
@@ -325,10 +305,11 @@ export const Auth = () => {
                           id="mobile"
                           name="mobile"
                           type="tel"
-                          placeholder="Enter mobile number"
+                          placeholder="+14155552671"
                           value={formData.mobile}
                           onChange={handleInputChange}
                           className="pl-10"
+                          autoComplete="tel"
                           required
                           disabled={otpVerified}
                         />
@@ -362,14 +343,14 @@ export const Auth = () => {
                           placeholder="6-digit OTP"
                           value={formData.otp}
                           onChange={handleInputChange}
-                          maxLength={6}
+                          maxLength={8}
                           required
                         />
                         <Button
                           type="button"
                           variant="outline"
                           onClick={handleVerifyOTP}
-                          disabled={otpLoading || formData.otp.length !== 6}
+                          disabled={otpLoading || !/^\d{4,8}$/.test(formData.otp)}
                         >
                           Verify
                         </Button>

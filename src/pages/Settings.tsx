@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useTheme } from "@/components/ThemeProvider";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useOTP } from "@/hooks/useOTP";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Settings as SettingsIcon,
@@ -24,6 +25,7 @@ export const Settings = () => {
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
   const { user } = useAuth();
+  const { sendOTP, verifyOTP, isLoading: otpLoading } = useOTP();
   const [settings, setSettings] = useState({
     mobileNumber: "",
     emailAddress: "",
@@ -34,6 +36,9 @@ export const Settings = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [verifiedMobile, setVerifiedMobile] = useState("");
+  const [phoneCode, setPhoneCode] = useState("");
+  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -49,6 +54,7 @@ export const Settings = () => {
           notes: string;
           updated_at: string;
           mobile_number?: string;
+          mobile_verified?: boolean;
           budget?: number;
         };
 
@@ -68,6 +74,9 @@ export const Settings = () => {
             supportMessage: "",
             fullName: data.full_name || "",
           });
+          setVerifiedMobile(
+            data.mobile_verified ? data.mobile_number || "" : "",
+          );
         }
       } catch (error) {
         console.error("Error:", error);
@@ -81,6 +90,14 @@ export const Settings = () => {
 
   const handleSave = async () => {
     if (!user) return;
+    if (settings.mobileNumber.trim() !== verifiedMobile) {
+      toast({
+        title: "Verify phone number",
+        description: "Send and verify an OTP before saving a new mobile number.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setIsLoading(true);
     try {
@@ -89,7 +106,6 @@ export const Settings = () => {
         .update({
           full_name: settings.fullName,
           email: settings.emailAddress,
-          mobile_number: settings.mobileNumber,
           updated_at: new Date().toISOString(),
         })
         .eq("id", user.id);
@@ -117,6 +133,24 @@ export const Settings = () => {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleSendPhoneOTP = async () => {
+    const result = await sendOTP(settings.mobileNumber.trim());
+    if (result.success) {
+      setPhoneCode("");
+      setPhoneOtpSent(true);
+    }
+  };
+
+  const handleVerifyPhoneOTP = async () => {
+    const mobile = settings.mobileNumber.trim();
+    const result = await verifyOTP(mobile, phoneCode, "update");
+    if (result.success) {
+      setVerifiedMobile(mobile);
+      setPhoneCode("");
+      setPhoneOtpSent(false);
     }
   };
 
@@ -255,23 +289,50 @@ export const Settings = () => {
                 <Input
                   id="mobile"
                   value={settings.mobileNumber}
-                  onChange={(e) =>
-                    handleInputChange("mobileNumber", e.target.value)
-                  }
-                  className="pl-10 pr-24"
+                  placeholder="+14155552671"
+                  autoComplete="tel"
+                  onChange={(e) => {
+                    handleInputChange("mobileNumber", e.target.value);
+                    setPhoneCode("");
+                    setPhoneOtpSent(false);
+                  }}
+                  className="pl-10"
                   disabled={!isEditing}
                 />
-                {isEditing && settings.mobileNumber && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="absolute right-1 top-1 h-8 text-xs"
-                  >
-                    Verify OTP
-                  </Button>
-                )}
               </div>
+              {isEditing &&
+                settings.mobileNumber.trim() !== verifiedMobile && (
+                  <div className="space-y-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full sm:w-auto"
+                      onClick={handleSendPhoneOTP}
+                      disabled={otpLoading || !settings.mobileNumber.trim()}
+                    >
+                      {phoneOtpSent ? "Resend code" : "Send verification code"}
+                    </Button>
+                    {phoneOtpSent && (
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <Input
+                          value={phoneCode}
+                          onChange={(event) => setPhoneCode(event.target.value)}
+                          placeholder="Enter SMS code"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          maxLength={8}
+                        />
+                        <Button
+                          type="button"
+                          onClick={handleVerifyPhoneOTP}
+                          disabled={otpLoading || !/^\d{4,8}$/.test(phoneCode)}
+                        >
+                          Verify number
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
             </div>
           </div>
         </Card>
